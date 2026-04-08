@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SnapOrganizer Smart Screenshot — Find any screenshot, fast</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0e12;
+            --bg-elevated: #12181f;
+            --border: rgba(255, 255, 255, 0.08);
+            --text: #e8eef4;
+            --muted: #8a96a3;
+            --accent: #3dffce;
+            --accent-dim: rgba(61, 255, 206, 0.15);
+            --blue: #4f8cff;
+            --blue-dim: rgba(79, 140, 255, 0.12);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Outfit", -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--text);
+            min-height: 100vh;
+            background: var(--bg);
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 48px 48px;
+            padding: 0 18px 64px;
+            overflow-x: hidden;
+        }
+
+        .glow {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background:
+                radial-gradient(ellipse 70% 45% at 20% -10%, rgba(61, 255, 206, 0.18), transparent 55%),
+                radial-gradient(ellipse 55% 40% at 95% 30%, rgba(79, 140, 255, 0.14), transparent 50%);
+        }
+
+        .wrap {
+            max-width: 980px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+            padding-top: 28px;
+        }
+
+        .nav-strip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 36px;
+            font-family: "IBM Plex Mono", monospace;
+            font-size: 0.72rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .nav-strip a {
+            color: var(--accent);
+            text-decoration: none;
+            border-bottom: 1px solid transparent;
+            transition: border-color 0.2s;
+        }
+
+        .nav-strip a:hover {
+            border-bottom-color: var(--accent);
+        }
+
+        .hero {
+            display: grid;
+            gap: 28px;
+            margin-bottom: 48px;
+        }
+
+        @media (min-width: 820px) {
+            .hero {
+                grid-template-columns: 1.15fr 0.85fr;
+                align-items: start;
+            }
+        }
+
+        .hero-copy h1 {
+            font-size: clamp(2.1rem, 5vw, 3.15rem);
+            font-weight: 800;
+            line-height: 1.08;
+            letter-spacing: -0.03em;
+            margin-bottom: 16px;
+        }
+
+        .hero-copy h1 span {
+            color: var(--accent);
+        }
+
+        .hero-lead {
+            font-size: 1.2rem;
+            font-weight: 500;
+            color: var(--muted);
+            line-height: 1.55;
+            max-width: 36ch;
+            margin-bottom: 22px;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn {
+            font-family: "IBM Plex Mono", monospace;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            text-decoration: none;
+            padding: 14px 22px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            transition: transform 0.15s ease, background 0.2s, border-color 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: var(--bg);
+            border-color: var(--accent);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 32px rgba(61, 255, 206, 0.25);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text);
+        }
+
+        .btn-ghost:hover {
+            border-color: var(--muted);
+            background: var(--bg-elevated);
+        }
+
+        .hero-panel {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 22px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-panel::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 120px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent), var(--blue));
+        }
+
+        .mock-search {
+            font-family: "IBM Plex Mono", monospace;
+            font-size: 0.75rem;
+            color: var(--muted);
+            margin-bottom: 14px;
+        }
+
+        .mock-query {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 14px;
+            font-size: 0.95rem;
+            color: var(--text);
+            margin-bottom: 18px;
+        }
+
+        .mock-query kbd {
+            color: var(--accent);
+            font-family: inherit;
+            font-weight: 500;
+        }
+
+        .mock-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .mock-tags span {
+            font-family: "IBM Plex Mono", monospace;
+            font-size: 0.68rem;
+            padding: 6px 10px;
+            border-radius: 4px;
+            background: var(--accent-dim);
+            color: var(--accent);
+            border: 1px solid rgba(61, 255, 206, 0.25);
+        }
+
+        .mock-tags span.alt {
+            background: var(--blue-dim);
+            color: var(--blue);
+            border-color: rgba(79, 140, 255, 0.25);
+        }
+
+        section.block {
+            margin-bottom: 44px;
+        }
+
+        .block-head {
+            font-family: "IBM Plex Mono", monospace;
+            font-size: 0.7rem;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 10px;
+        }
+
+        .block h2 {
+            font-size: clamp(1.5rem, 3vw, 1.85rem);
+            font-weight: 700;
+            margin-bottom: 14px;
+            letter-spacing: -0.02em;
+        }
+
+        .block > p.lead {
+            color: var(--muted);
+            line-height: 1.65;
+            max-width: 68ch;
+            margin-bottom: 22px;
+            font-size: 1.05rem;
+        }
+
+        .feature-grid {
+            display: grid;
+            gap: 14px;
+        }
+
+        @media (min-width: 640px) {
+            .feature-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .card {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px 20px 18px;
+            transition: border-color 0.2s;
+        }
+
+        .card:hover {
+            border-color: rgba(61, 255, 206, 0.35);
+        }
+
+        .card h3 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card h3::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            background: var(--accent);
+            border-radius: 1px;
+            flex-shrink: 0;
+        }
+
+        .card p {
+            color: var(--muted);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .quotes {
+            display: grid;
+            gap: 12px;
+        }
+
+        @media (min-width: 700px) {
+            .quotes {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .quote {
+            font-family: "IBM Plex Mono", monospace;
+            font-size: 0.82rem;
+            color: var(--muted);
+            padding: 16px 18px;
+            border-left: 3px solid var(--blue);
+            background: rgba(79, 140, 255, 0.06);
+            border-radius: 0 8px 8px 0;
+            line-height: 1.55;
+        }
+
+        .audience {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .audience span {
+            font-size: 0.88rem;
+            padding: 10px 14px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .foot {
+            margin-top: 36px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+            font-family: "IBM Plex Mono", monospace;
+            font-size: 0.72rem;
+            color: var(--muted);
+            letter-spacing: 0.04em;
+        }
+
+        .foot a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="glow" aria-hidden="true"></div>
+
+    <main class="wrap">
+        <div class="nav-strip">
+            <span>SnapOrganizer · Utilities</span>
+            <a href="privacy.html">Privacy</a>
+        </div>
+
+        <header class="hero">
+            <div class="hero-copy">
+                <h1>Your screenshots, <span>searchable</span> again.</h1>
+                <p class="hero-lead">
+                    SnapOrganizer Smart Screenshot turns scattered captures into an organized, on-device system—with OCR, smart categories, and natural-language search built for how you actually use Photos.
+                </p>
+                <div class="hero-actions">
+                    <a class="btn btn-primary" href="https://apps.apple.com/us/app/snaporganizer-smart-screenshot/id6761648384?uo=4" target="_blank" rel="noopener noreferrer">App Store</a>
+                    <a class="btn btn-ghost" href="privacy.html">Privacy policy</a>
+                </div>
+            </div>
+            <aside class="hero-panel" aria-label="Example search">
+                <p class="mock-search">Natural-language query</p>
+                <p class="mock-query"><kbd>“the booking confirmation with Tuesday”</kbd></p>
+                <p class="mock-search" style="margin-bottom:10px">Extracted signals</p>
+                <div class="mock-tags">
+                    <span>OCR</span>
+                    <span>Dates</span>
+                    <span class="alt">Categories</span>
+                    <span>Promo codes</span>
+                    <span class="alt">Tracking #</span>
+                </div>
+            </aside>
+        </header>
+
+        <section class="block">
+            <p class="block-head">Why it exists</p>
+            <h2>Screenshot-first, not “another gallery.”</h2>
+            <p class="lead">
+                Most people save screenshots for a reason—then lose them in the camera roll. Receipts, order pages, confirmations, chats, codes, and ideas pile up. SnapOrganizer detects real screenshots from your library, reads text with on-device OCR, and surfaces what matters so you can find it fast.
+            </p>
+            <div class="feature-grid">
+                <article class="card">
+                    <h3>Smart detection</h3>
+                    <p>Imports screenshots from Photos instead of mixing them with every vacation photo.</p>
+                </article>
+                <article class="card">
+                    <h3>Automatic categories</h3>
+                    <p>Groups captures into useful buckets—receipts, shopping, travel, chats, deliveries, offers, notes, and more.</p>
+                </article>
+                <article class="card">
+                    <h3>Detail extraction</h3>
+                    <p>Pulls practical entities: prices, dates, links, promo codes, tracking numbers, and order references.</p>
+                </article>
+                <article class="card">
+                    <h3>Ask your library</h3>
+                    <p>Search the way you remember: “the red item around $39,” “that promo code,” or “the chat about Tuesday.”</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="block">
+            <p class="block-head">Action &amp; cleanup</p>
+            <h2>Know what needs attention—and what you can let go.</h2>
+            <p class="lead">
+                <strong style="color:var(--text);font-weight:600">Action Center</strong> highlights screenshots that may need a next step: bills, bookings, upcoming dates, delivery tracking, verification codes, or expiring offers. <strong style="color:var(--text);font-weight:600">Clean Up Assistant</strong> suggests items that may no longer be useful, with clear reasoning—so spring-cleaning feels safe, not destructive.
+            </p>
+        </section>
+
+        <section class="block">
+            <p class="block-head">Search examples</p>
+            <h2>Built for memory retrieval, not filenames.</h2>
+            <div class="quotes">
+                <p class="quote">“The screenshot with the promo code”</p>
+                <p class="quote">“My booking confirmation”</p>
+                <p class="quote">“The red product that cost 39 dollars”</p>
+                <p class="quote">“The chat where someone mentioned Tuesday”</p>
+            </div>
+        </section>
+
+        <section class="block">
+            <p class="block-head">Built for</p>
+            <h2>Anyone whose roll is mostly “I’ll need this later.”</h2>
+            <p class="lead">If you save receipts, track orders, travel often, or screenshot chats and plans, SnapOrganizer is built around that habit.</p>
+            <div class="audience">
+                <span>Receipts &amp; invoices</span>
+                <span>Online shopping</span>
+                <span>Travel &amp; bookings</span>
+                <span>Order tracking</span>
+                <span>Heavy screenshot users</span>
+            </div>
+        </section>
+
+        <section class="block">
+            <p class="block-head">Privacy stance</p>
+            <h2>Local-first analysis.</h2>
+            <p class="lead">
+                Screenshot analysis in this build runs on your device. Your captures are treated as personal information—not ad inventory. No automatic deletion; permissions are explicit. Read the full statement on our <a href="privacy.html" style="color:var(--accent)">privacy page</a>.
+            </p>
+        </section>
+
+        <section class="block">
+            <p class="block-head">Availability</p>
+            <h2>iPhone, iPad &amp; Apple platforms.</h2>
+            <p class="lead">
+                Listed on the App Store as <strong style="color:var(--text)">SnapOrganizer Smart Screenshot</strong> (Utilities). Requirements and language support match the current store listing—download from Apple for the exact compatibility matrix.
+            </p>
+            <div class="hero-actions" style="margin-top:8px">
+                <a class="btn btn-primary" href="https://apps.apple.com/us/app/snaporganizer-smart-screenshot/id6761648384?uo=4" target="_blank" rel="noopener noreferrer">Open in App Store</a>
+            </div>
+        </section>
+
+        <p class="foot">
+            © SnapOrganizer by LOOWZ · <a href="https://apps.apple.com/us/app/snaporganizer-smart-screenshot/id6761648384?uo=4" target="_blank" rel="noopener noreferrer">App Store listing</a>
+        </p>
+    </main>
+</body>
+</html>

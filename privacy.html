@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy — SnapOrganizer Smart Screenshot</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0e12;
+            --panel: #12181f;
+            --border: rgba(255, 255, 255, 0.08);
+            --text: #e8eef4;
+            --muted: #8a96a3;
+            --accent: #3dffce;
+            --warn: #ffb84d;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Outfit", -apple-system, sans-serif;
+            color: var(--text);
+            background: var(--bg);
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 40px 40px;
+            min-height: 100vh;
+            padding-bottom: 72px;
+        }
+
+        .page {
+            max-width: 640px;
+            margin: 0 auto;
+            padding: 36px 20px 0;
+        }
+
+        header.page-head {
+            margin-bottom: 40px;
+            padding-bottom: 28px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .eyebrow {
+            font-family: "IBM Plex Mono", monospace;
+            font-size: 0.68rem;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 12px;
+        }
+
+        header.page-head h1 {
+            font-size: clamp(1.65rem, 4vw, 2.1rem);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            line-height: 1.15;
+            margin-bottom: 14px;
+        }
+
+        .sub {
+            color: var(--muted);
+            font-size: 1rem;
+            line-height: 1.55;
+        }
+
+        .sub strong {
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        .stamp {
+            margin-top: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-family: "IBM Plex Mono", monospace;
+            font-size: 0.72rem;
+            color: var(--muted);
+            padding: 10px 14px;
+            border: 1px dashed var(--border);
+            border-radius: 6px;
+        }
+
+        .stamp::before {
+            content: "";
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        dl.facts {
+            display: grid;
+            gap: 0;
+            margin-bottom: 40px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            background: var(--panel);
+        }
+
+        .facts div {
+            display: grid;
+            grid-template-columns: 140px 1fr;
+            gap: 16px;
+            padding: 16px 18px;
+            border-bottom: 1px solid var(--border);
+            align-items: start;
+        }
+
+        @media (max-width: 520px) {
+            .facts div {
+                grid-template-columns: 1fr;
+                gap: 6px;
+            }
+        }
+
+        .facts div:last-child {
+            border-bottom: none;
+        }
+
+        .facts dt {
+            font-family: "IBM Plex Mono", monospace;
+            font-size: 0.7rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--muted);
+            padding-top: 3px;
+        }
+
+        .facts dd {
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: var(--text);
+        }
+
+        .facts a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .facts a:hover {
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .statement {
+            background: linear-gradient(135deg, rgba(61, 255, 206, 0.08), rgba(79, 140, 255, 0.06));
+            border: 1px solid rgba(61, 255, 206, 0.22);
+            border-radius: 10px;
+            padding: 22px 22px 20px;
+            margin-bottom: 36px;
+        }
+
+        .statement p {
+            font-size: 1.05rem;
+            line-height: 1.6;
+            color: var(--text);
+        }
+
+        .statement p + p {
+            margin-top: 12px;
+            font-size: 0.95rem;
+            color: var(--muted);
+        }
+
+        .body-text h2 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin: 32px 0 12px;
+            color: var(--text);
+        }
+
+        .body-text h2:first-of-type {
+            margin-top: 0;
+        }
+
+        .body-text p {
+            color: var(--muted);
+            font-size: 0.98rem;
+            line-height: 1.65;
+            margin-bottom: 12px;
+        }
+
+        .body-text ul {
+            margin: 8px 0 16px 1.1rem;
+            color: var(--muted);
+            font-size: 0.98rem;
+            line-height: 1.6;
+        }
+
+        .body-text li {
+            margin-bottom: 8px;
+        }
+
+        .callout {
+            margin: 28px 0;
+            padding: 16px 18px;
+            border-radius: 8px;
+            background: rgba(255, 184, 77, 0.08);
+            border-left: 4px solid var(--warn);
+        }
+
+        .callout p {
+            margin: 0;
+            font-size: 0.92rem;
+            color: var(--text);
+        }
+
+        .closing {
+            margin-top: 40px;
+            padding-top: 28px;
+            border-top: 1px solid var(--border);
+        }
+
+        .closing p {
+            font-size: 0.95rem;
+            color: var(--muted);
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+
+        .links {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .links a {
+            font-family: "IBM Plex Mono", monospace;
+            font-size: 0.78rem;
+            letter-spacing: 0.04em;
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .links a:hover {
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <header class="page-head">
+            <p class="eyebrow">Data &amp; trust</p>
+            <h1>Privacy notice for SnapOrganizer Smart Screenshot</h1>
+            <p class="sub">
+                This page describes how <strong>SnapOrganizer Smart Screenshot</strong> (“the app”) handles information when you use it on Apple devices. It is written for users of the App Store listing published under developer <strong>Said Lamaarague</strong> / <strong>LOOWZ</strong>.
+            </p>
+            <p class="stamp">Last reviewed: April 8, 2026</p>
+        </header>
+
+        <dl class="facts">
+            <div>
+                <dt>App Store label</dt>
+                <dd>Apple’s App Privacy section for this app currently states that the developer does <strong>not collect data</strong> from this app. Labels can vary by region, version, or feature—always check the live listing for your install.</dd>
+            </div>
+            <div>
+                <dt>Processing location</dt>
+                <dd>Per product messaging, screenshot analysis in this build is designed to run <strong>on your device</strong> (local-first). Network features, if introduced later, would be described in an updated notice.</dd>
+            </div>
+            <div>
+                <dt>Developer policy</dt>
+                <dd>The store may link to additional documentation—for example <a href="https://loowz.com/privacy/" target="_blank" rel="noopener noreferrer">loowz.com/privacy</a>. If anything differs between that site and this page, prefer the document that matches your installed app version and region.</dd>
+            </div>
+        </dl>
+
+        <div class="statement">
+            <p>We treat screenshots as sensitive personal content—not as inventory for advertising profiles.</p>
+            <p>The app is built around finding and organizing what you already captured; it should not require you to trade away meaningful privacy for basic utility.</p>
+        </div>
+
+        <div class="body-text">
+            <h2>Photos access and your library</h2>
+            <p>
+                To detect screenshots and run OCR, the app needs permission to read the parts of your photo library you authorize. Apple’s system permission dialogs control what is shared. You can revoke or narrow access at any time in iOS / iPadOS / compatible platform settings.
+            </p>
+
+            <h2>What we do not do (today)</h2>
+            <p>Based on the current App Store privacy disclosure:</p>
+            <ul>
+                <li>We do not use this app to collect personal data for our own analytics or ad targeting as described in that label.</li>
+                <li>We do not sell personal information.</li>
+                <li>The app does not silently delete your originals; cleanup suggestions are presented for your review.</li>
+            </ul>
+
+            <h2>Apple and the App Store</h2>
+            <p>
+                Apple processes technical and account-related data when you download, update, or sign in to the store. That processing is governed by Apple’s policies and your Apple ID settings, independent of this privacy notice.
+            </p>
+
+            <h2>Children</h2>
+            <p>
+                The app is rated 4+ on the App Store. If you allow a child to use a shared device, review Apple’s parental controls (Screen Time, Family Sharing, and media privacy settings) to match your household rules.
+            </p>
+
+            <h2>Changes over time</h2>
+            <p>
+                Features may evolve (for example, optional cloud sync or analytics). When practices change in a material way, we expect the App Store privacy details and this page—or the developer’s primary policy URL—to be updated. The “last reviewed” stamp above will move forward when we publish revisions here.
+            </p>
+
+            <div class="callout">
+                <p><strong>Note:</strong> This HTML page is a plain-language companion to the store listing. It is not a substitute for mandatory legal disclosures in your jurisdiction if those impose stricter requirements.</p>
+            </div>
+
+            <h2>Questions</h2>
+            <p>
+                For privacy questions specific to SnapOrganizer, use the support or contact channel shown on the official App Store page, or reach the developer through the site linked from the listing.
+            </p>
+        </div>
+
+        <footer class="closing">
+            <p>Thank you for using SnapOrganizer Smart Screenshot.</p>
+            <nav class="links" aria-label="Related links">
+                <a href="index.html">← Product overview</a>
+                <a href="https://apps.apple.com/us/app/snaporganizer-smart-screenshot/id6761648384?uo=4" target="_blank" rel="noopener noreferrer">App Store — SnapOrganizer Smart Screenshot</a>
+                <a href="https://loowz.com/privacy/" target="_blank" rel="noopener noreferrer">Developer privacy (LOOWZ)</a>
+            </nav>
+        </footer>
+    </div>
+</body>
+</html>
